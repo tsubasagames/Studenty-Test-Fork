@@ -8,33 +8,55 @@
 </head>
 <body class="theme-dark">
   <div class="app-shell">
-    <!-- Top Header Bar -->
+    <!-- Integrated Frameless Header / Titlebar -->
     <header class="top-bar">
       <div class="top-bar-left">
-        <div class="brand-mark">S</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
         <span class="brand-name">Studenty</span>
-        <span class="wayland-badge" id="wayland-badge" title="Display backend">Wayland Ready</span>
+        <span class="header-sep">/</span>
+        <span class="header-section-title" id="header-section-title">Notebook</span>
       </div>
 
       <div class="top-bar-right">
-        <button class="portal-toggle-btn" id="toggle-portal-btn" title="Open or close the Student Portal slide-over panel">
+        <button class="portal-toggle-btn" id="toggle-portal-btn" title="Toggle Student Portal slide-over panel">
           <span class="portal-dot" id="header-portal-dot"></span>
           <span id="header-portal-name">Google Classroom</span>
-          <span class="panel-state-label" id="panel-state-label">Open Panel</span>
+          <span class="panel-state-label" id="panel-state-label">Open</span>
         </button>
 
         <div class="settings-wrapper">
-          <button class="icon-btn" id="settings-btn" title="Settings & Student Portals" aria-label="Settings">
-            ⚙
+          <button class="icon-btn" id="settings-btn" title="Settings &amp; Student Portals" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
           </button>
           <div class="settings-menu hidden" id="settings-menu">
-            <div class="menu-section-label">Active Student Portal</div>
+            <div class="menu-section-label">Student Portal</div>
             <div id="settings-portal-list" class="settings-portal-list"></div>
             <div class="menu-divider"></div>
             <button class="menu-action-btn" id="menu-add-portal-btn">+ Add Custom Portal / Website...</button>
+            <button class="menu-action-btn" id="menu-toggle-theme-btn">Switch to Light Theme</button>
+            <div class="menu-section-meta" id="settings-backend-info">Linux Desktop</div>
             <div class="menu-divider"></div>
-            <button class="menu-action-btn" id="menu-toggle-theme-btn">Toggle Dark / Light Theme</button>
+            <button class="menu-action-btn danger-text" id="menu-quit-btn">Quit Studenty <span class="shortcut-hint">Ctrl+Q</span></button>
           </div>
+        </div>
+
+        <div class="window-controls" aria-label="Window controls">
+          <button class="win-btn" id="win-min-btn" title="Minimize">
+            <svg width="12" height="12" viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+          <button class="win-btn" id="win-max-btn" title="Maximize / Restore">
+            <svg width="11" height="11" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <button class="win-btn close" id="win-close-btn" title="Close / Quit">
+            <svg width="12" height="12" viewBox="0 0 12 12"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5" stroke="currentColor" stroke-width="1.4"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
         </div>
       </div>
     </header>
@@ -43,20 +65,35 @@
     <div class="workspace-container">
       <!-- Left Main Navigation -->
       <nav class="main-nav">
-        <button class="nav-item active" data-section="notebook">
-          <span class="nav-icon">📓</span>
+        <button class="nav-item active" data-section="notebook" data-label="Notebook">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            <line x1="8" y1="7" x2="16" y2="7"/>
+            <line x1="8" y1="11" x2="14" y2="11"/>
+          </svg>
           <span>Notebook</span>
         </button>
-        <button class="nav-item" data-section="portal-home">
-          <span class="nav-icon">🎓</span>
+        <button class="nav-item" data-section="portal-home" data-label="Student Portal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="18" x2="12" y2="21"/>
+          </svg>
           <span>Student Portal</span>
         </button>
-        <button class="nav-item" data-section="flashcards">
-          <span class="nav-icon">🗂️</span>
+        <button class="nav-item" data-section="flashcards" data-label="Study Cards">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="16" height="14" rx="2"/>
+            <path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/>
+          </svg>
           <span>Study Cards</span>
         </button>
-        <button class="nav-item" data-section="portals">
-          <span class="nav-icon">🌐</span>
+        <button class="nav-item" data-section="portals" data-label="Portals &amp; Websites">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
           <span>Portals &amp; Websites</span>
         </button>
       </nav>
@@ -69,7 +106,7 @@
             <aside class="subjects-pane">
               <div class="pane-header">
                 <h2>Subjects</h2>
-                <button class="small-btn" id="add-subject-btn">+ Subject</button>
+                <button class="small-btn" id="add-subject-btn">+ New</button>
               </div>
               <div id="subject-list" class="subject-list"></div>
 
@@ -77,22 +114,36 @@
                 <h2>Notes</h2>
                 <button class="small-btn" id="add-note-btn">+ Note</button>
               </div>
-              <input type="text" id="note-search-input" class="search-input" placeholder="Search notes..." />
+              <input type="text" id="note-search-input" class="search-input" placeholder="Filter notes..." />
               <div id="note-list" class="note-list"></div>
             </aside>
 
             <div class="note-editor-pane">
               <div class="editor-toolbar">
-                <input type="text" id="note-title-input" class="note-title-input" placeholder="Note title..." />
+                <input type="text" id="note-title-input" class="note-title-input" placeholder="Untitled note" />
                 <div class="editor-actions">
-                  <button class="secondary-btn" id="attach-image-btn">Attach Image</button>
+                  <button class="secondary-btn" id="attach-image-btn" title="Attach image file (or paste Ctrl+V)">Attach Image</button>
                   <button class="danger-btn" id="delete-note-btn">Delete</button>
                 </div>
               </div>
-              <div class="save-status" id="note-save-status">Saved locally</div>
-              <textarea id="note-content-input" class="note-content-input" placeholder="Write your class notes here..."></textarea>
-              <div class="attachments-area" id="note-attachments-area">
-                <div class="attachments-header">Attached Images (saved locally on disk)</div>
+              <div class="editor-meta-row">
+                <div class="format-bar">
+                  <button class="format-btn" data-insert="# " title="Heading">H1</button>
+                  <button class="format-btn" data-insert="## " title="Subheading">H2</button>
+                  <button class="format-btn" data-insert="- " title="Bullet list">List</button>
+                  <button class="format-btn" data-insert="- [ ] " title="Checklist">Task</button>
+                  <button class="format-btn" data-wrap="**" title="Bold">B</button>
+                  <button class="format-btn" data-wrap="`" title="Code">Code</button>
+                </div>
+                <div class="save-meta">
+                  <span id="note-word-count" class="muted-text">0 words</span>
+                  <span class="meta-dot">·</span>
+                  <span class="save-status" id="note-save-status">Saved locally</span>
+                </div>
+              </div>
+              <textarea id="note-content-input" class="note-content-input" placeholder="Write notes here... Tip: paste screenshots directly with Ctrl+V."></textarea>
+              <div class="attachments-area hidden" id="note-attachments-area">
+                <div class="attachments-header">Attachments</div>
                 <div id="note-images-grid" class="images-grid"></div>
               </div>
             </div>
@@ -110,10 +161,10 @@
               </div>
             </div>
             <p class="portal-hero-desc">
-              Open your active student portal in the right-side slide-over panel to join video/audio calls, chat with classmates, complete assignments, and upload files while keeping your notes open.
+              Launch your active student portal in the right-side split panel for calls, chat, assignments, and file uploads without leaving your notes.
             </p>
             <div class="portal-hero-actions">
-              <button class="primary-btn" id="portal-home-open-btn">Open in Slide-Over Panel</button>
+              <button class="primary-btn" id="portal-home-open-btn">Open Portal Panel</button>
               <button class="secondary-btn" id="portal-home-switch-btn">Manage Portals &amp; Websites</button>
             </div>
           </div>
@@ -126,7 +177,7 @@
           <div class="flashcards-layout">
             <aside class="decks-pane">
               <div class="pane-header">
-                <h2>Study Decks</h2>
+                <h2>Decks</h2>
                 <button class="small-btn" id="add-deck-btn">+ Deck</button>
               </div>
               <div id="deck-list" class="deck-list"></div>
@@ -139,22 +190,36 @@
                   <span id="deck-card-count" class="muted-text">0 cards</span>
                 </div>
                 <div class="deck-actions">
-                  <button class="primary-btn" id="study-mode-btn">Start Study Mode</button>
-                  <button class="secondary-btn" id="add-card-btn">+ Add Card</button>
-                  <button class="danger-btn" id="delete-deck-btn">Delete Deck</button>
+                  <button class="primary-btn" id="study-mode-btn">Study</button>
+                  <button class="secondary-btn" id="shuffle-deck-btn">Shuffle</button>
+                  <button class="secondary-btn" id="add-card-btn">+ Card</button>
+                  <button class="danger-btn" id="delete-deck-btn">Delete</button>
                 </div>
               </div>
 
               <div id="study-stage" class="study-stage hidden">
-                <div class="flashcard-box" id="flashcard-box" title="Click to flip">
-                  <div class="flashcard-side-label" id="flashcard-side-label">FRONT</div>
-                  <div class="flashcard-text" id="flashcard-text"></div>
+                <div class="study-progress-bar">
+                  <div class="study-progress-fill" id="study-progress-fill"></div>
+                </div>
+                <div class="flashcard-scene" id="flashcard-box" title="Click or press Space to flip">
+                  <div class="flashcard-inner" id="flashcard-inner">
+                    <div class="flashcard-face flashcard-front">
+                      <div class="flashcard-side-label">QUESTION</div>
+                      <div class="flashcard-text" id="flashcard-front-text"></div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                      <div class="flashcard-side-label">ANSWER</div>
+                      <div class="flashcard-text" id="flashcard-back-text"></div>
+                    </div>
+                  </div>
                 </div>
                 <div class="study-controls">
-                  <button class="secondary-btn" id="prev-card-btn">Previous</button>
-                  <button class="primary-btn" id="flip-card-btn">Flip Card</button>
+                  <button class="secondary-btn" id="prev-card-btn">Prev</button>
+                  <button class="secondary-btn" id="flip-card-btn">Flip (Space)</button>
+                  <button class="secondary-btn" id="mark-review-btn">Needs Review</button>
+                  <button class="primary-btn" id="mark-mastered-btn">Got It</button>
                   <button class="secondary-btn" id="next-card-btn">Next</button>
-                  <button class="secondary-btn" id="exit-study-btn">Exit Study Mode</button>
+                  <button class="secondary-btn" id="exit-study-btn">Done</button>
                 </div>
                 <div class="muted-text" id="study-progress-label">Card 1 of 1</div>
               </div>
@@ -169,12 +234,12 @@
           <div class="portals-header">
             <div>
               <h1>Portals &amp; Websites</h1>
-              <p class="muted-text">Switch between built-in portals or add your own school websites permanently.</p>
+              <p class="muted-text">Built-in school portals and custom student websites saved permanently on disk.</p>
             </div>
           </div>
 
           <form class="add-portal-form" id="add-portal-form">
-            <input type="text" id="custom-portal-name" placeholder="Portal / Website Name (e.g., Schoology, Khan Academy)" required />
+            <input type="text" id="custom-portal-name" placeholder="Website name (e.g., Schoology, Khan Academy)" required />
             <input type="text" id="custom-portal-url" placeholder="https://example.edu" required />
             <button type="submit" class="primary-btn">Add Website</button>
           </form>
@@ -192,6 +257,7 @@
               <button class="icon-btn small" id="webview-back-btn" title="Back">←</button>
               <button class="icon-btn small" id="webview-forward-btn" title="Forward">→</button>
               <button class="icon-btn small" id="webview-reload-btn" title="Reload">↻</button>
+              <button class="icon-btn small" id="webview-home-btn" title="Return to portal home">⌂</button>
             </div>
             <div class="portal-url-bar" id="portal-panel-title">Google Classroom</div>
             <div class="portal-panel-actions">
@@ -199,6 +265,7 @@
               <button class="icon-btn small" id="close-portal-btn" title="Close panel">✕</button>
             </div>
           </div>
+          <div class="webview-loading-bar hidden" id="webview-loading-bar"></div>
           <webview
             id="portal-webview"
             class="portal-webview"
@@ -231,7 +298,7 @@
     </div>
   </div>
 
-  <!-- Generic Input Modal (replaces window.prompt which is unsupported in Electron) -->
+  <!-- Generic Input Modal -->
   <div class="modal-backdrop hidden" id="generic-modal">
     <div class="modal-card">
       <h2 id="generic-modal-title">Add Item</h2>
@@ -249,6 +316,14 @@
           <button type="submit" class="primary-btn">Save</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Preview -->
+  <div class="modal-backdrop hidden" id="image-lightbox">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="Preview" />
+      <button class="secondary-btn" id="lightbox-close-btn">Close Preview</button>
     </div>
   </div>
 
