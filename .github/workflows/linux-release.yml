@@ -75,6 +75,7 @@ jobs:
             node node_modules/electron/install.js
           fi
           sed -i 's|cp -r main.js preload.js package.json renderer build /app/main/studenty/|cp -r main.js preload.js package.json renderer build node_modules /app/main/studenty/|' flatpak/io.github.voidworks_interactive.Studenty.yml
+          sed -i 's|tag: .*|tag: ${{ matrix.release_tag }}|' flatpak/io.github.voidworks_interactive.Studenty.yml
 
       - name: Build Flatpak bundle
         env:
