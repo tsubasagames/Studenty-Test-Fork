@@ -4,6 +4,7 @@ let state = {
   portals: [],
   websites: [],
   activeWebsite: null,
+  currentSection: 'home',
   settings: {
     activePortalId: 'classroom',
     portalPanelOpen: false,
@@ -124,8 +125,20 @@ async function persistWebsites() {
   state.websites = await window.studentyAPI.saveWebsites(state.websites);
 }
 
+function updateFloatingWButton() {
+  const btn = document.getElementById('floating-w-btn');
+  const dot = document.getElementById('floating-w-dot');
+  const show = Boolean(state.activeWebsite && state.currentSection !== 'website-view');
+  btn.classList.toggle('hidden', !show);
+  if (show && state.activeWebsite) {
+    btn.title = `Resume ${state.activeWebsite.name} (where you left off)`;
+    dot.style.background = state.activeWebsite.color || '#3b82f6';
+  }
+}
+
 // --- Navigation ---
 function switchSection(sectionName, customTitle = null) {
+  state.currentSection = sectionName;
   document.querySelectorAll('.nav-item').forEach((btn) => {
     const active = btn.dataset.section === sectionName;
     btn.classList.toggle('active', active);
@@ -139,15 +152,28 @@ function switchSection(sectionName, customTitle = null) {
   document.querySelectorAll('.view-section').forEach((sec) => {
     sec.classList.toggle('active', sec.id === `section-${sectionName}`);
   });
+  updateFloatingWButton();
 }
 
 // --- Home Menu & Fullscreen Websites ---
 function openWebsiteFullscreen(site) {
-  state.activeWebsite = site;
   const webview = document.getElementById('site-webview');
+  const isSameSiteLoaded = state.activeWebsite && state.activeWebsite.id === site.id && Boolean(webview.getAttribute('src'));
+
+  state.activeWebsite = site;
   document.getElementById('site-title-bar').textContent = `${site.name} — ${site.url}`;
-  webview.setAttribute('src', site.url);
+
+  if (!isSameSiteLoaded) {
+    webview.setAttribute('src', site.url);
+  }
   switchSection('website-view', site.name);
+}
+
+function closeWebsiteFullscreen() {
+  const webview = document.getElementById('site-webview');
+  state.activeWebsite = null;
+  webview.removeAttribute('src');
+  switchSection('home');
 }
 
 function renderHome() {
@@ -160,6 +186,7 @@ function renderHome() {
   grid.innerHTML = '';
 
   state.websites.forEach((site) => {
+    const isRunning = state.activeWebsite && state.activeWebsite.id === site.id;
     const card = document.createElement('div');
     card.className = 'website-card';
     card.innerHTML = `
@@ -169,7 +196,7 @@ function renderHome() {
       </div>
       <span class="muted-text">${site.category || site.url}</span>
       <div class="website-card-actions">
-        <button class="primary-btn launch-site-btn">Open Fullscreen</button>
+        <button class="primary-btn launch-site-btn">${isRunning ? 'Resume' : 'Open Fullscreen'}</button>
         ${site.builtin ? '' : '<button class="danger-btn remove-site-btn">Remove</button>'}
       </div>
     `;
@@ -177,6 +204,9 @@ function renderHome() {
     const remBtn = card.querySelector('.remove-site-btn');
     if (remBtn) {
       remBtn.addEventListener('click', async () => {
+        if (state.activeWebsite && state.activeWebsite.id === site.id) {
+          closeWebsiteFullscreen();
+        }
         state.websites = state.websites.filter((w) => w.id !== site.id);
         await persistWebsites();
         renderHome();
@@ -552,7 +582,17 @@ function setupEvents() {
 
   // Nav items
   document.querySelectorAll('.nav-item').forEach((btn) => {
-    btn.addEventListener('click', () => switchSection(btn.dataset.section));
+    btn.addEventListener('click', () => {
+      switchSection(btn.dataset.section);
+      if (btn.dataset.section === 'home') renderHome();
+    });
+  });
+
+  // Floating bottom-right 'W' button to reopen backgrounded fullscreen website exactly where left off
+  document.getElementById('floating-w-btn').addEventListener('click', () => {
+    if (state.activeWebsite) {
+      switchSection('website-view', state.activeWebsite.name);
+    }
   });
 
   // Home Menu quick cards & Add Fullscreen Website
@@ -597,7 +637,14 @@ function setupEvents() {
   siteWebview.addEventListener('did-start-loading', () => siteLoadingBar.classList.remove('hidden'));
   siteWebview.addEventListener('did-stop-loading', () => siteLoadingBar.classList.add('hidden'));
 
-  document.getElementById('site-back-home-btn').addEventListener('click', () => switchSection('home'));
+  document.getElementById('site-back-home-btn').addEventListener('click', () => {
+    renderHome();
+    switchSection('home');
+  });
+  document.getElementById('site-close-btn').addEventListener('click', () => {
+    closeWebsiteFullscreen();
+    renderHome();
+  });
   document.getElementById('site-back-btn').addEventListener('click', () => {
     if (siteWebview.canGoBack()) siteWebview.goBack();
   });

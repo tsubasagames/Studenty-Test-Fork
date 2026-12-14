@@ -138,13 +138,13 @@
           </div>
 
           <div class="home-group-header">
-            <div class="home-group-label">Fullscreen Apps</div>
+            <div class="home-group-label">Study Websites (Fullscreen + Slide-Over Compatible)</div>
           </div>
           <div class="websites-grid" id="home-websites-grid"></div>
         </section>
 
-        <!-- 0b. Fullscreen Website Viewer -->
-        <section class="view-section" id="section-website-view">
+        <!-- 0b. Fullscreen Website Viewer (stays mounted in background when switching tabs) -->
+        <section class="view-section website-view-layer" id="section-website-view">
           <div class="site-toolbar">
             <div class="site-toolbar-left">
               <button class="small-btn" id="site-back-home-btn">← Home</button>
@@ -156,6 +156,7 @@
             <div class="site-title-bar" id="site-title-bar">Wayground</div>
             <div class="site-toolbar-right">
               <button class="icon-btn small" id="site-external-btn" title="Open in system browser">↗</button>
+              <button class="icon-btn small" id="site-close-btn" title="Close website">✕</button>
             </div>
           </div>
           <div class="webview-loading-bar hidden" id="site-loading-bar"></div>
@@ -313,6 +314,12 @@
 
           <div id="portals-manage-grid" class="portals-manage-grid"></div>
         </section>
+
+        <!-- Floating Bottom-Right 'W' Icon to Resume Minimized Fullscreen Website -->
+        <button class="floating-w-btn hidden" id="floating-w-btn" title="Resume fullscreen website">
+          <span class="floating-w-letter">W</span>
+          <span class="floating-w-dot" id="floating-w-dot"></span>
+        </button>
       </main>
 
       <!-- Right-Side Slide-Over Student Portal Panel -->

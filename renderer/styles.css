@@ -1234,3 +1234,65 @@ button {
   border: none;
   background: #fff;
 }
+
+/* Keep Fullscreen Website Mounted in Background Without Reloading */
+.main-content {
+  position: relative;
+}
+
+.view-section.website-view-layer {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+  background: var(--bg);
+}
+
+.view-section.website-view-layer.active {
+  z-index: 20;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Floating Bottom-Right 'W' Resume Button */
+.floating-w-btn {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 40;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.floating-w-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.floating-w-letter {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.floating-w-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
