@@ -70,7 +70,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y flatpak flatpak-builder
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak-builder --user --arch="$TARGET_ARCH" --install-deps-from=flathub \
+          flatpak-builder --user --arch="$TARGET_ARCH" --default-branch=stable --install-deps-from=flathub \
             --force-clean --repo=repo .flatpak-build flatpak/io.github.voidworks_interactive.Studenty.yml
           flatpak build-bundle --arch="$TARGET_ARCH" repo "Studenty-${TARGET_ARCH}.flatpak" \
             io.github.voidworks_interactive.Studenty stable
