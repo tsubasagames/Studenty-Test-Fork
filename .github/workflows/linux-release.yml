@@ -62,6 +62,20 @@ jobs:
             *) echo "Runner architecture does not match ${TARGET_ARCH}" >&2; exit 1 ;;
           esac
 
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Electron dependencies
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --foreground-scripts
+          if [ ! -d node_modules/electron/dist ]; then
+            node node_modules/electron/install.js
+          fi
+          sed -i 's|cp -r main.js preload.js package.json renderer build /app/main/studenty/|cp -r main.js preload.js package.json renderer build node_modules /app/main/studenty/|' flatpak/io.github.voidworks_interactive.Studenty.yml
+
       - name: Build Flatpak bundle
         env:
           TARGET_ARCH: ${{ matrix.arch }}
@@ -78,7 +92,6 @@ jobs:
       - name: Build Linux tarball
         run: |
           set -euo pipefail
-          npm install --no-save --package-lock=false
           package_dir="package/Studenty-linux-${{ matrix.arch }}"
           mkdir -p "$package_dir/resources/app"
           cp -R node_modules/electron/dist/. "$package_dir/"
