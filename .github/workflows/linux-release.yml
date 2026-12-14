@@ -1,0 +1,127 @@
+name: Linux release packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  select-releases:
+    runs-on: ubuntu-latest
+    outputs:
+      releases: ${{ steps.select.outputs.releases }}
+      builds: ${{ steps.select.outputs.builds }}
+    steps:
+      - name: Find releases without assets
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "release" ]]; then
+            targets="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" \
+              | jq -c 'if (.assets | length) == 0 then [{id, tag_name}] else [] end')"
+          else
+            targets="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+              | jq -sc 'add | [.[] | select((.assets | length) == 0) | {id, tag_name}]')"
+          fi
+
+          releases="$(jq -cn --argjson targets "$targets" \
+            '{include: [$targets[] | {release_id: .id, release_tag: .tag_name}]}')"
+          builds="$(jq -cn --argjson targets "$targets" \
+            '{include: [$targets[] as $release | ["x86_64", "aarch64"][] as $arch | {release_id: $release.id, release_tag: $release.tag_name, arch: $arch}]}')"
+
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+          echo "builds=$builds" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: select-releases
+    if: needs.select-releases.outputs.builds != '{"include":[]}'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select-releases.outputs.builds) }}
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.release_tag }}
+
+      - name: Confirm native architecture
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          case "${TARGET_ARCH}:$(uname -m)" in
+            x86_64:x86_64|aarch64:aarch64) ;;
+            *) echo "Runner architecture does not match ${TARGET_ARCH}" >&2; exit 1 ;;
+          esac
+
+      - name: Build Flatpak bundle
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak-builder --user --arch="$TARGET_ARCH" --install-deps-from=flathub \
+            --force-clean --repo=repo build flatpak/io.github.voidworks_interactive.Studenty.yml
+          flatpak build-bundle --arch="$TARGET_ARCH" repo "Studenty-${TARGET_ARCH}.flatpak" \
+            io.github.voidworks_interactive.Studenty stable
+
+      - name: Build Linux tarball
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false
+          package_dir="package/Studenty-linux-${{ matrix.arch }}"
+          mkdir -p "$package_dir/resources/app"
+          cp -R node_modules/electron/dist/. "$package_dir/"
+          mv "$package_dir/electron" "$package_dir/studenty"
+          cp main.js preload.js package.json "$package_dir/resources/app/"
+          cp -R renderer build "$package_dir/resources/app/"
+          tar -czf "Studenty-linux-${{ matrix.arch }}.tar.gz" -C package "Studenty-linux-${{ matrix.arch }}"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.release_id }}-${{ matrix.arch }}
+          path: |
+            Studenty-${{ matrix.arch }}.flatpak
+            Studenty-linux-${{ matrix.arch }}.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [select-releases, build]
+    if: needs.select-releases.outputs.releases != '{"include":[]}'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select-releases.outputs.releases) }}
+    steps:
+      - name: Download packages for this release
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-${{ matrix.release_id }}-*
+          path: packages
+          merge-multiple: true
+
+      - name: Attach packages to source-only release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ matrix.release_id }}
+          RELEASE_TAG: ${{ matrix.release_tag }}
+        run: |
+          set -euo pipefail
+          assets="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}" --jq '.assets | length')"
+          if [[ "$assets" != "0" ]]; then
+            echo "Release ${RELEASE_TAG} already has assets; leaving it unchanged."
+            exit 0
+          fi
+          gh release upload "$RELEASE_TAG" packages/* --repo "$GITHUB_REPOSITORY"
