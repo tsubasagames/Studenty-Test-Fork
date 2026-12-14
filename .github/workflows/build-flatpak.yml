@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         arch: [x86_64, aarch64]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +19,15 @@ jobs:
           node-version: '24'
       - name: Install dependencies for target architecture
         run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder xvfb
+          if [ "${{ matrix.arch }}" = "aarch64" ]; then
+            if apt-cache show qemu-user-static >/dev/null 2>&1; then
+              sudo apt-get install -y qemu-user-static binfmt-support
+            else
+              sudo apt-get install -y qemu-user-binfmt binfmt-support
+            fi
+          fi
           if [ "${{ matrix.arch }}" = "aarch64" ]; then
             npm_config_arch=arm64 npm install
           else
