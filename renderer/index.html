@@ -18,7 +18,7 @@
         </div>
         <span class="brand-name">Studenty</span>
         <span class="header-sep">/</span>
-        <span class="header-section-title" id="header-section-title">Notebook</span>
+        <span class="header-section-title" id="header-section-title">Home</span>
       </div>
 
       <div class="top-bar-right">
@@ -65,7 +65,14 @@
     <div class="workspace-container">
       <!-- Left Main Navigation -->
       <nav class="main-nav">
-        <button class="nav-item active" data-section="notebook" data-label="Notebook">
+        <button class="nav-item active" data-section="home" data-label="Home">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-section="notebook" data-label="Notebook">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
             <line x1="8" y1="7" x2="16" y2="7"/>
@@ -100,8 +107,68 @@
 
       <!-- Center Content Area -->
       <main class="main-content">
+        <!-- 0. Home Menu -->
+        <section class="view-section active" id="section-home">
+          <div class="home-header">
+            <div>
+              <h1>Home</h1>
+              <p class="muted-text">Jump into your study workspace or launch any tool fullscreen alongside your slide-over portal.</p>
+            </div>
+            <button class="primary-btn" id="home-add-website-btn">+ Add Fullscreen Website</button>
+          </div>
+
+          <div class="home-group-label">Workspace</div>
+          <div class="home-tools-grid">
+            <button class="home-tool-card" data-goto="notebook">
+              <div class="home-tool-title">Notebook</div>
+              <div class="muted-text">Subjects, notes, formatting, and local images</div>
+            </button>
+            <button class="home-tool-card" data-goto="flashcards">
+              <div class="home-tool-title">Study Cards</div>
+              <div class="muted-text">Flashcard decks with flip study &amp; mastery tracking</div>
+            </button>
+            <button class="home-tool-card" id="home-open-portal-card">
+              <div class="home-tool-title" id="home-active-portal-label">Open Student Portal</div>
+              <div class="muted-text">Launch the right-side slide-over portal panel</div>
+            </button>
+            <button class="home-tool-card" data-goto="portals">
+              <div class="home-tool-title">Portals &amp; Websites</div>
+              <div class="muted-text">Switch or add Microsoft Teams, Classroom, Canvas, Moodle</div>
+            </button>
+          </div>
+
+          <div class="home-group-header">
+            <div class="home-group-label">Study Websites (Fullscreen + Slide-Over Compatible)</div>
+          </div>
+          <div class="websites-grid" id="home-websites-grid"></div>
+        </section>
+
+        <!-- 0b. Fullscreen Website Viewer -->
+        <section class="view-section" id="section-website-view">
+          <div class="site-toolbar">
+            <div class="site-toolbar-left">
+              <button class="small-btn" id="site-back-home-btn">← Home</button>
+              <button class="icon-btn small" id="site-back-btn" title="Back">←</button>
+              <button class="icon-btn small" id="site-forward-btn" title="Forward">→</button>
+              <button class="icon-btn small" id="site-reload-btn" title="Reload">↻</button>
+              <button class="icon-btn small" id="site-home-url-btn" title="Return to website start page">⌂</button>
+            </div>
+            <div class="site-title-bar" id="site-title-bar">Wayground</div>
+            <div class="site-toolbar-right">
+              <button class="icon-btn small" id="site-external-btn" title="Open in system browser">↗</button>
+            </div>
+          </div>
+          <div class="webview-loading-bar hidden" id="site-loading-bar"></div>
+          <webview
+            id="site-webview"
+            class="site-webview"
+            partition="persist:studenty-websites"
+            allowpopups
+          ></webview>
+        </section>
+
         <!-- 1. Notebook Section -->
-        <section class="view-section active" id="section-notebook">
+        <section class="view-section" id="section-notebook">
           <div class="notebook-layout">
             <aside class="subjects-pane">
               <div class="pane-header">
@@ -161,7 +228,7 @@
               </div>
             </div>
             <p class="portal-hero-desc">
-              Launch your active student portal in the right-side split panel for calls, chat, assignments, and file uploads without leaving your notes.
+              Launch your active student portal in the right-side split panel for calls, chat, assignments, and file uploads without leaving your notes or fullscreen study tools.
             </p>
             <div class="portal-hero-actions">
               <button class="primary-btn" id="portal-home-open-btn">Open Portal Panel</button>
@@ -234,14 +301,14 @@
           <div class="portals-header">
             <div>
               <h1>Portals &amp; Websites</h1>
-              <p class="muted-text">Built-in school portals and custom student websites saved permanently on disk.</p>
+              <p class="muted-text">Built-in school portals and custom student websites for the slide-over panel.</p>
             </div>
           </div>
 
           <form class="add-portal-form" id="add-portal-form">
-            <input type="text" id="custom-portal-name" placeholder="Website name (e.g., Schoology, Khan Academy)" required />
+            <input type="text" id="custom-portal-name" placeholder="Portal name (e.g., Schoology)" required />
             <input type="text" id="custom-portal-url" placeholder="https://example.edu" required />
-            <button type="submit" class="primary-btn">Add Website</button>
+            <button type="submit" class="primary-btn">Add Slide-Over Portal</button>
           </form>
 
           <div id="portals-manage-grid" class="portals-manage-grid"></div>

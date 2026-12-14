@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('studentyAPI', {
   saveNotes: (data) => ipcRenderer.invoke('studenty:save-notes', data),
   saveFlashcards: (data) => ipcRenderer.invoke('studenty:save-flashcards', data),
   savePortals: (portals) => ipcRenderer.invoke('studenty:save-portals', portals),
+  saveWebsites: (websites) => ipcRenderer.invoke('studenty:save-websites', websites),
   saveSettings: (settings) => ipcRenderer.invoke('studenty:save-settings', settings),
   attachImage: () => ipcRenderer.invoke('studenty:attach-image'),
   saveClipboardImage: (payload) => ipcRenderer.invoke('studenty:save-clipboard-image', payload),

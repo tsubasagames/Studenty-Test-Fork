@@ -2,6 +2,8 @@ let state = {
   notesData: { subjects: [], notes: [] },
   flashcardsData: { decks: [] },
   portals: [],
+  websites: [],
+  activeWebsite: null,
   settings: {
     activePortalId: 'classroom',
     portalPanelOpen: false,
@@ -118,17 +120,69 @@ async function persistPortals() {
   state.portals = await window.studentyAPI.savePortals(state.portals);
 }
 
+async function persistWebsites() {
+  state.websites = await window.studentyAPI.saveWebsites(state.websites);
+}
+
 // --- Navigation ---
-function switchSection(sectionName) {
+function switchSection(sectionName, customTitle = null) {
   document.querySelectorAll('.nav-item').forEach((btn) => {
     const active = btn.dataset.section === sectionName;
     btn.classList.toggle('active', active);
-    if (active) {
+    if (active && !customTitle) {
       document.getElementById('header-section-title').textContent = btn.dataset.label || 'Studenty';
     }
   });
+  if (customTitle) {
+    document.getElementById('header-section-title').textContent = customTitle;
+  }
   document.querySelectorAll('.view-section').forEach((sec) => {
     sec.classList.toggle('active', sec.id === `section-${sectionName}`);
+  });
+}
+
+// --- Home Menu & Fullscreen Websites ---
+function openWebsiteFullscreen(site) {
+  state.activeWebsite = site;
+  const webview = document.getElementById('site-webview');
+  document.getElementById('site-title-bar').textContent = `${site.name} — ${site.url}`;
+  webview.setAttribute('src', site.url);
+  switchSection('website-view', site.name);
+}
+
+function renderHome() {
+  const activePortal = getActivePortal();
+  if (activePortal) {
+    document.getElementById('home-active-portal-label').textContent = `Open ${activePortal.name}`;
+  }
+
+  const grid = document.getElementById('home-websites-grid');
+  grid.innerHTML = '';
+
+  state.websites.forEach((site) => {
+    const card = document.createElement('div');
+    card.className = 'website-card';
+    card.innerHTML = `
+      <div class="website-card-top">
+        <span class="website-dot" style="background: ${site.color || '#3b82f6'}"></span>
+        <strong>${site.name}</strong>
+      </div>
+      <span class="muted-text">${site.category || site.url}</span>
+      <div class="website-card-actions">
+        <button class="primary-btn launch-site-btn">Open Fullscreen</button>
+        ${site.builtin ? '' : '<button class="danger-btn remove-site-btn">Remove</button>'}
+      </div>
+    `;
+    card.querySelector('.launch-site-btn').addEventListener('click', () => openWebsiteFullscreen(site));
+    const remBtn = card.querySelector('.remove-site-btn');
+    if (remBtn) {
+      remBtn.addEventListener('click', async () => {
+        state.websites = state.websites.filter((w) => w.id !== site.id);
+        await persistWebsites();
+        renderHome();
+      });
+    }
+    grid.appendChild(card);
   });
 }
 
@@ -160,7 +214,6 @@ function renderPortalUI() {
     webview.setAttribute('src', active.url);
   }
 
-  // Settings dropdown list
   const settingsList = document.getElementById('settings-portal-list');
   settingsList.innerHTML = '';
   state.portals.forEach((portal) => {
@@ -174,7 +227,6 @@ function renderPortalUI() {
     settingsList.appendChild(btn);
   });
 
-  // Portal Home quick cards & Portals management grid
   const quickGrid = document.getElementById('portal-home-quick-grid');
   const manageGrid = document.getElementById('portals-manage-grid');
   quickGrid.innerHTML = '';
@@ -216,10 +268,13 @@ function renderPortalUI() {
         await persistPortals();
         await persistSettings();
         renderPortalUI();
+        renderHome();
       });
     }
     manageGrid.appendChild(mCard);
   });
+
+  renderHome();
 }
 
 async function selectPortal(portalId, openPanel = true) {
@@ -500,6 +555,63 @@ function setupEvents() {
     btn.addEventListener('click', () => switchSection(btn.dataset.section));
   });
 
+  // Home Menu quick cards & Add Fullscreen Website
+  document.querySelectorAll('.home-tool-card[data-goto]').forEach((btn) => {
+    btn.addEventListener('click', () => switchSection(btn.dataset.goto));
+  });
+
+  document.getElementById('home-open-portal-card').addEventListener('click', async () => {
+    state.settings.portalPanelOpen = true;
+    await persistSettings();
+    renderPortalUI();
+  });
+
+  document.getElementById('home-add-website-btn').addEventListener('click', async () => {
+    const res = await openInputModal({
+      title: 'Add Fullscreen Study Website',
+      label1: 'Website Name',
+      placeholder1: 'e.g., Wayground, GeoGebra, Wikipedia',
+      label2: 'Website URL',
+      placeholder2: 'https://wayground.com'
+    });
+    if (!res || !res.v1 || !res.v2) return;
+    let url = res.v2.trim();
+    if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+    const newSite = {
+      id: uid('site'),
+      name: res.v1,
+      url,
+      category: url,
+      builtin: false,
+      color: '#3b82f6'
+    };
+    state.websites.push(newSite);
+    await persistWebsites();
+    renderHome();
+    openWebsiteFullscreen(newSite);
+  });
+
+  // Fullscreen Website Viewer controls
+  const siteWebview = document.getElementById('site-webview');
+  const siteLoadingBar = document.getElementById('site-loading-bar');
+  siteWebview.addEventListener('did-start-loading', () => siteLoadingBar.classList.remove('hidden'));
+  siteWebview.addEventListener('did-stop-loading', () => siteLoadingBar.classList.add('hidden'));
+
+  document.getElementById('site-back-home-btn').addEventListener('click', () => switchSection('home'));
+  document.getElementById('site-back-btn').addEventListener('click', () => {
+    if (siteWebview.canGoBack()) siteWebview.goBack();
+  });
+  document.getElementById('site-forward-btn').addEventListener('click', () => {
+    if (siteWebview.canGoForward()) siteWebview.goForward();
+  });
+  document.getElementById('site-reload-btn').addEventListener('click', () => siteWebview.reload());
+  document.getElementById('site-home-url-btn').addEventListener('click', () => {
+    if (state.activeWebsite) siteWebview.setAttribute('src', state.activeWebsite.url);
+  });
+  document.getElementById('site-external-btn').addEventListener('click', () => {
+    window.studentyAPI.openExternal(siteWebview.getURL() || state.activeWebsite?.url);
+  });
+
   // Top bar portal toggle
   document.getElementById('toggle-portal-btn').addEventListener('click', async () => {
     state.settings.portalPanelOpen = !state.settings.portalPanelOpen;
@@ -583,7 +695,7 @@ function setupEvents() {
     e.target.reset();
   });
 
-  // Webview controls & loading indicator
+  // Slide-over portal webview controls & loading indicator
   const webview = document.getElementById('portal-webview');
   const loadingBar = document.getElementById('webview-loading-bar');
   webview.addEventListener('did-start-loading', () => loadingBar.classList.remove('hidden'));
@@ -684,7 +796,6 @@ function setupEvents() {
     scheduleNotesSave();
   });
 
-  // Paste image directly into note
   contentInput.addEventListener('paste', async (e) => {
     const items = Array.from(e.clipboardData?.items || []);
     const imgItem = items.find((i) => i.type.startsWith('image/'));
@@ -711,7 +822,6 @@ function setupEvents() {
     reader.readAsDataURL(blob);
   });
 
-  // Quick formatting buttons
   document.querySelectorAll('.format-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const note = state.notesData.notes.find((n) => n.id === state.activeNoteId);
@@ -876,6 +986,7 @@ async function init() {
   state.notesData = loaded.notesData;
   state.flashcardsData = loaded.flashcardsData;
   state.portals = loaded.portals;
+  state.websites = loaded.websites || [];
   state.settings = loaded.settings;
   state.activeSubjectId = state.notesData.subjects[0]?.id || 'general';
   state.activeNoteId = state.notesData.notes[0]?.id || null;
