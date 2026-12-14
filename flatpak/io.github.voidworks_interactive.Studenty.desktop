@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Studenty
+Comment=Student notebook, flashcards, and native Wayland student portal workspace
+Exec=studenty %U
+Icon=io.github.voidworks_interactive.Studenty
+Terminal=false
+Type=Application
+Categories=Education;Utility;
+StartupWMClass=studenty
+Keywords=student;notes;flashcards;classroom;teams;canvas;moodle;
