@@ -3,7 +3,7 @@
   <id>io.github.voidworks_interactive.Studenty</id>
   <name>Studenty</name>
   <summary>Persistent local notebook, flashcards, and slide-over student portal</summary>
-  <metadata_license>MIT</metadata_license>
+  <metadata_license>FSFAP</metadata_license>
   <project_license>MIT</project_license>
   <developer id="io.github.voidworks_interactive">
     <name>VoidWorks Interactive</name>
@@ -15,8 +15,14 @@
   </description>
   <launchable type="desktop-id">io.github.voidworks_interactive.Studenty.desktop</launchable>
   <url type="homepage">https://github.com/voidworks-interactive/Studenty</url>
+  <url type="bugtracker">https://github.com/voidworks-interactive/Studenty/issues</url>
+  <url type="vcs-browser">https://github.com/voidworks-interactive/Studenty</url>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="1.1.0" date="2026-12-13" />
+    <release version="1.1.0" date="2026-12-13">
+      <description>
+        <p>Initial Flathub release with persistent local notebooks, study flashcards, upper-right portal settings menu, right-side slide-over portal panel, and native Wayland support.</p>
+      </description>
+    </release>
   </releases>
 </component>
