@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.voidworks_interactive.Studenty</id>
+  <name>Studenty</name>
+  <summary>Persistent local notebook, flashcards, and slide-over student portal</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.voidworks_interactive">
+    <name>VoidWorks Interactive</name>
+  </developer>
+  <description>
+    <p>
+      Studenty is a native Wayland desktop workspace for students. Keep subject-organized notes and attached images saved locally on disk, review study flashcards, and open your active student portal (Microsoft Teams, Google Classroom, Canvas, Moodle, or custom school websites) in a right-side slide-over panel with camera, microphone, and file upload support.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.voidworks_interactive.Studenty.desktop</launchable>
+  <url type="homepage">https://github.com/voidworks-interactive/Studenty</url>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="1.1.0" date="2026-12-13" />
+  </releases>
+</component>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studenty</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-dark">
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="brand-mark">S</div>
+        <span class="brand-name">Studenty</span>
+        <span class="wayland-badge" id="wayland-badge" title="Display backend">Wayland Ready</span>
+      </div>
+
+      <div class="top-bar-right">
+        <button class="portal-toggle-btn" id="toggle-portal-btn" title="Open or close the Student Portal slide-over panel">
+          <span class="portal-dot" id="header-portal-dot"></span>
+          <span id="header-portal-name">Google Classroom</span>
+          <span class="panel-state-label" id="panel-state-label">Open Panel</span>
+        </button>
+
+        <div class="settings-wrapper">
+          <button class="icon-btn" id="settings-btn" title="Settings & Student Portals" aria-label="Settings">
+            ⚙
+          </button>
+          <div class="settings-menu hidden" id="settings-menu">
+            <div class="menu-section-label">Active Student Portal</div>
+            <div id="settings-portal-list" class="settings-portal-list"></div>
+            <div class="menu-divider"></div>
+            <button class="menu-action-btn" id="menu-add-portal-btn">+ Add Custom Portal / Website...</button>
+            <div class="menu-divider"></div>
+            <button class="menu-action-btn" id="menu-toggle-theme-btn">Toggle Dark / Light Theme</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace + Right Slide-Over Portal -->
+    <div class="workspace-container">
+      <!-- Left Main Navigation -->
+      <nav class="main-nav">
+        <button class="nav-item active" data-section="notebook">
+          <span class="nav-icon">📓</span>
+          <span>Notebook</span>
+        </button>
+        <button class="nav-item" data-section="portal-home">
+          <span class="nav-icon">🎓</span>
+          <span>Student Portal</span>
+        </button>
+        <button class="nav-item" data-section="flashcards">
+          <span class="nav-icon">🗂️</span>
+          <span>Study Cards</span>
+        </button>
+        <button class="nav-item" data-section="portals">
+          <span class="nav-icon">🌐</span>
+          <span>Portals &amp; Websites</span>
+        </button>
+      </nav>
+
+      <!-- Center Content Area -->
+      <main class="main-content">
+        <!-- 1. Notebook Section -->
+        <section class="view-section active" id="section-notebook">
+          <div class="notebook-layout">
+            <aside class="subjects-pane">
+              <div class="pane-header">
+                <h2>Subjects</h2>
+                <button class="small-btn" id="add-subject-btn">+ Subject</button>
+              </div>
+              <div id="subject-list" class="subject-list"></div>
+
+              <div class="pane-header notes-header">
+                <h2>Notes</h2>
+                <button class="small-btn" id="add-note-btn">+ Note</button>
+              </div>
+              <input type="text" id="note-search-input" class="search-input" placeholder="Search notes..." />
+              <div id="note-list" class="note-list"></div>
+            </aside>
+
+            <div class="note-editor-pane">
+              <div class="editor-toolbar">
+                <input type="text" id="note-title-input" class="note-title-input" placeholder="Note title..." />
+                <div class="editor-actions">
+                  <button class="secondary-btn" id="attach-image-btn">Attach Image</button>
+                  <button class="danger-btn" id="delete-note-btn">Delete</button>
+                </div>
+              </div>
+              <div class="save-status" id="note-save-status">Saved locally</div>
+              <textarea id="note-content-input" class="note-content-input" placeholder="Write your class notes here..."></textarea>
+              <div class="attachments-area" id="note-attachments-area">
+                <div class="attachments-header">Attached Images (saved locally on disk)</div>
+                <div id="note-images-grid" class="images-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Active Student Portal Navigation View -->
+        <section class="view-section" id="section-portal-home">
+          <div class="portal-home-card">
+            <div class="portal-hero">
+              <div class="portal-hero-badge" id="portal-home-dot"></div>
+              <div>
+                <h1 id="portal-home-title">Google Classroom</h1>
+                <p id="portal-home-url" class="muted-text">https://classroom.google.com</p>
+              </div>
+            </div>
+            <p class="portal-hero-desc">
+              Open your active student portal in the right-side slide-over panel to join video/audio calls, chat with classmates, complete assignments, and upload files while keeping your notes open.
+            </p>
+            <div class="portal-hero-actions">
+              <button class="primary-btn" id="portal-home-open-btn">Open in Slide-Over Panel</button>
+              <button class="secondary-btn" id="portal-home-switch-btn">Manage Portals &amp; Websites</button>
+            </div>
+          </div>
+
+          <div class="quick-portals-grid" id="portal-home-quick-grid"></div>
+        </section>
+
+        <!-- 3. Study Cards / Flashcards Section -->
+        <section class="view-section" id="section-flashcards">
+          <div class="flashcards-layout">
+            <aside class="decks-pane">
+              <div class="pane-header">
+                <h2>Study Decks</h2>
+                <button class="small-btn" id="add-deck-btn">+ Deck</button>
+              </div>
+              <div id="deck-list" class="deck-list"></div>
+            </aside>
+
+            <div class="deck-workspace">
+              <div class="deck-toolbar">
+                <div>
+                  <h2 id="active-deck-title">Select a Deck</h2>
+                  <span id="deck-card-count" class="muted-text">0 cards</span>
+                </div>
+                <div class="deck-actions">
+                  <button class="primary-btn" id="study-mode-btn">Start Study Mode</button>
+                  <button class="secondary-btn" id="add-card-btn">+ Add Card</button>
+                  <button class="danger-btn" id="delete-deck-btn">Delete Deck</button>
+                </div>
+              </div>
+
+              <div id="study-stage" class="study-stage hidden">
+                <div class="flashcard-box" id="flashcard-box" title="Click to flip">
+                  <div class="flashcard-side-label" id="flashcard-side-label">FRONT</div>
+                  <div class="flashcard-text" id="flashcard-text"></div>
+                </div>
+                <div class="study-controls">
+                  <button class="secondary-btn" id="prev-card-btn">Previous</button>
+                  <button class="primary-btn" id="flip-card-btn">Flip Card</button>
+                  <button class="secondary-btn" id="next-card-btn">Next</button>
+                  <button class="secondary-btn" id="exit-study-btn">Exit Study Mode</button>
+                </div>
+                <div class="muted-text" id="study-progress-label">Card 1 of 1</div>
+              </div>
+
+              <div id="cards-list" class="cards-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Portals & Websites Section -->
+        <section class="view-section" id="section-portals">
+          <div class="portals-header">
+            <div>
+              <h1>Portals &amp; Websites</h1>
+              <p class="muted-text">Switch between built-in portals or add your own school websites permanently.</p>
+            </div>
+          </div>
+
+          <form class="add-portal-form" id="add-portal-form">
+            <input type="text" id="custom-portal-name" placeholder="Portal / Website Name (e.g., Schoology, Khan Academy)" required />
+            <input type="text" id="custom-portal-url" placeholder="https://example.edu" required />
+            <button type="submit" class="primary-btn">Add Website</button>
+          </form>
+
+          <div id="portals-manage-grid" class="portals-manage-grid"></div>
+        </section>
+      </main>
+
+      <!-- Right-Side Slide-Over Student Portal Panel -->
+      <aside class="portal-panel collapsed" id="portal-panel">
+        <div class="panel-resizer" id="panel-resizer" title="Drag to resize"></div>
+        <div class="portal-panel-inner">
+          <div class="portal-panel-toolbar">
+            <div class="portal-nav-btns">
+              <button class="icon-btn small" id="webview-back-btn" title="Back">←</button>
+              <button class="icon-btn small" id="webview-forward-btn" title="Forward">→</button>
+              <button class="icon-btn small" id="webview-reload-btn" title="Reload">↻</button>
+            </div>
+            <div class="portal-url-bar" id="portal-panel-title">Google Classroom</div>
+            <div class="portal-panel-actions">
+              <button class="icon-btn small" id="webview-external-btn" title="Open in system browser">↗</button>
+              <button class="icon-btn small" id="close-portal-btn" title="Close panel">✕</button>
+            </div>
+          </div>
+          <webview
+            id="portal-webview"
+            class="portal-webview"
+            partition="persist:studenty-portals"
+            allowpopups
+          ></webview>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal for Adding Custom Portal from Settings Menu -->
+  <div class="modal-backdrop hidden" id="portal-modal">
+    <div class="modal-card">
+      <h2>Add Custom Portal / Website</h2>
+      <form id="modal-portal-form">
+        <label>
+          Portal Name
+          <input type="text" id="modal-portal-name" placeholder="e.g., My School Portal" required />
+        </label>
+        <label>
+          Website URL
+          <input type="text" id="modal-portal-url" placeholder="https://portal.myschool.edu" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="primary-btn">Save &amp; Activate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generic Input Modal (replaces window.prompt which is unsupported in Electron) -->
+  <div class="modal-backdrop hidden" id="generic-modal">
+    <div class="modal-card">
+      <h2 id="generic-modal-title">Add Item</h2>
+      <form id="generic-modal-form">
+        <label id="generic-field-1-wrap">
+          <span id="generic-field-1-label">Name</span>
+          <input type="text" id="generic-field-1-input" required />
+        </label>
+        <label id="generic-field-2-wrap" class="hidden">
+          <span id="generic-field-2-label">Details</span>
+          <input type="text" id="generic-field-2-input" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="generic-cancel-btn">Cancel</button>
+          <button type="submit" class="primary-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

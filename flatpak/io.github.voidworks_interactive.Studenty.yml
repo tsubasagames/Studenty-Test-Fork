@@ -1,0 +1,35 @@
+id: io.github.voidworks_interactive.Studenty
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '24.08'
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node22
+command: studenty
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=all
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --env=ELECTRON_OZONE_PLATFORM_HINT=auto
+
+modules:
+  - name: studenty
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/node22/bin
+    build-commands:
+      - mkdir -p /app/main/studenty
+      - cp -r main.js preload.js package.json renderer build /app/main/studenty/
+      - install -Dm755 flatpak/studenty.sh /app/bin/studenty
+      - install -Dm644 flatpak/io.github.voidworks_interactive.Studenty.desktop /app/share/applications/io.github.voidworks_interactive.Studenty.desktop
+      - install -Dm644 flatpak/io.github.voidworks_interactive.Studenty.metainfo.xml /app/share/metainfo/io.github.voidworks_interactive.Studenty.metainfo.xml
+      - install -Dm644 build/icon.svg /app/share/icons/hicolor/scalable/apps/io.github.voidworks_interactive.Studenty.svg
+    sources:
+      - type: dir
+        path: ..
