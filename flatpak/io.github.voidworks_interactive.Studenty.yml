@@ -1,11 +1,11 @@
 id: io.github.voidworks_interactive.Studenty
 runtime: org.freedesktop.Platform
-runtime-version: '24.08'
+runtime-version: '25.08'
 sdk: org.freedesktop.Sdk
 base: org.electronjs.Electron2.BaseApp
-base-version: '24.08'
+base-version: '25.08'
 sdk-extensions:
-  - org.freedesktop.Sdk.Extension.node22
+  - org.freedesktop.Sdk.Extension.node24
 command: studenty
 
 finish-args:
@@ -22,14 +22,21 @@ modules:
   - name: studenty
     buildsystem: simple
     build-options:
-      append-path: /usr/lib/sdk/node22/bin
+      append-path: /usr/lib/sdk/node24/bin
+      env:
+        XDG_CACHE_HOME: /run/build/studenty/flatpak-node/cache
+        npm_config_cache: /run/build/studenty/flatpak-node/npm-cache
+        npm_config_offline: 'true'
     build-commands:
+      - npm ci --offline
       - mkdir -p /app/main/studenty
-      - cp -r main.js preload.js package.json renderer build /app/main/studenty/
+      - cp -r main.js preload.js package.json renderer build node_modules /app/main/studenty/
       - install -Dm755 flatpak/studenty.sh /app/bin/studenty
       - install -Dm644 flatpak/io.github.voidworks_interactive.Studenty.desktop /app/share/applications/io.github.voidworks_interactive.Studenty.desktop
       - install -Dm644 flatpak/io.github.voidworks_interactive.Studenty.metainfo.xml /app/share/metainfo/io.github.voidworks_interactive.Studenty.metainfo.xml
       - install -Dm644 build/icon.svg /app/share/icons/hicolor/scalable/apps/io.github.voidworks_interactive.Studenty.svg
     sources:
-      - type: dir
-        path: ..
+      - type: git
+        url: https://github.com/voidworks-interactive/Studenty.git
+        tag: v1.1.0
+      - generated-sources.json

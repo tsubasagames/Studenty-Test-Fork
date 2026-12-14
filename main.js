@@ -18,7 +18,7 @@ const DEFAULT_PORTALS = [
   {
     id: 'teams',
     name: 'Microsoft Teams',
-    url: 'https://teams.microsoft.com',
+    url: 'https://teams.cloud.microsoft',
     builtin: true,
     color: '#5b5fc7'
   },
@@ -47,8 +47,8 @@ const DEFAULT_PORTALS = [
 
 const DEFAULT_NOTES = {
   subjects: [
-    { id: 'general', name: 'General', color: '#4f8ef7' },
-    { id: 'math', name: 'Mathematics', color: '#a855f7' },
+    { id: 'general', name: 'General', color: '#3b82f6' },
+    { id: 'math', name: 'Mathematics', color: '#8b5cf6' },
     { id: 'science', name: 'Science', color: '#10b981' }
   ],
   notes: [
@@ -73,12 +73,14 @@ const DEFAULT_FLASHCARDS = {
         {
           id: 'card-1',
           front: 'What is active recall?',
-          back: 'Testing yourself on material rather than passively re-reading it.'
+          back: 'Testing yourself on material rather than passively re-reading it.',
+          mastered: false
         },
         {
           id: 'card-2',
           front: 'What is spaced repetition?',
-          back: 'Reviewing information at increasing intervals over time to improve long-term retention.'
+          back: 'Reviewing information at increasing intervals over time to improve long-term retention.',
+          mastered: false
         }
       ]
     }
@@ -110,8 +112,7 @@ function readJsonFile(filePath, fallback) {
       writeJsonFile(filePath, fallback);
       return JSON.parse(JSON.stringify(fallback));
     }
-    const raw = fs.readFileSync(filePath, 'utf8');
-    return JSON.parse(raw);
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
   } catch (err) {
     console.error(`Failed to read ${filePath}:`, err);
     return JSON.parse(JSON.stringify(fallback));
@@ -119,8 +120,7 @@ function readJsonFile(filePath, fallback) {
 }
 
 function writeJsonFile(filePath, data) {
-  const dir = path.dirname(filePath);
-  fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const tmpPath = `${filePath}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
   fs.renameSync(tmpPath, filePath);
@@ -129,8 +129,7 @@ function writeJsonFile(filePath, data) {
 function sanitizeUrl(input) {
   const trimmed = String(input || '').trim();
   if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
 function configurePortalPermissions() {
@@ -159,12 +158,13 @@ let mainWindow = null;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1360,
-    height: 860,
+    width: 1380,
+    height: 880,
     minWidth: 960,
     minHeight: 640,
+    frame: false,
     title: 'Studenty',
-    backgroundColor: '#0f1218',
+    backgroundColor: '#111318',
     icon: path.join(__dirname, 'build', 'icon.svg'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -177,13 +177,19 @@ function createWindow() {
 
   mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  mainWindow.on('maximize', () => {
+    mainWindow?.webContents.send('studenty:window-state', { maximized: true });
+  });
+  mainWindow.on('unmaximize', () => {
+    mainWindow?.webContents.send('studenty:window-state', { maximized: false });
+  });
 }
 
 app.on('web-contents-created', (_event, contents) => {
   if (contents.getType() === 'webview') {
     contents.setWindowOpenHandler(({ url }) => {
-      // Allow OAuth / SSO sign-in popups inside Electron sharing the same portal session
-      if (/^(https:\/\/(login\.|accounts\.|auth\.|teams\.|classroom\.|canvas\.|moodle\.))/i.test(url)) {
+      if (/^(https:\/\/(login\.|accounts\.|auth\.|teams\.|.*cloud\.microsoft|classroom\.|canvas\.|moodle\.))/i.test(url)) {
         return {
           action: 'allow',
           overrideBrowserWindowOptions: {
@@ -224,14 +230,51 @@ app.on('window-all-closed', () => {
   }
 });
 
-// --- IPC Handlers for Persistent Local Storage ---
+// --- Window Controls ---
+ipcMain.handle('studenty:window-minimize', () => {
+  mainWindow?.minimize();
+});
 
+ipcMain.handle('studenty:window-maximize', () => {
+  if (!mainWindow) return false;
+  if (mainWindow.isMaximized()) {
+    mainWindow.unmaximize();
+    return false;
+  }
+  mainWindow.maximize();
+  return true;
+});
+
+ipcMain.handle('studenty:window-close', () => {
+  mainWindow?.close();
+});
+
+ipcMain.handle('studenty:app-quit', () => {
+  app.quit();
+});
+
+// --- Persistent Local Storage ---
 ipcMain.handle('studenty:load-all', () => {
   const dataDir = getDataDir();
   const notesData = readJsonFile(path.join(dataDir, 'notes.json'), DEFAULT_NOTES);
   const flashcardsData = readJsonFile(path.join(dataDir, 'flashcards.json'), DEFAULT_FLASHCARDS);
-  const portalsData = readJsonFile(path.join(dataDir, 'portals.json'), DEFAULT_PORTALS);
+  let portalsData = readJsonFile(path.join(dataDir, 'portals.json'), DEFAULT_PORTALS);
   const settingsData = readJsonFile(path.join(dataDir, 'settings.json'), DEFAULT_SETTINGS);
+
+  // Migrate legacy Teams URL to teams.cloud.microsoft
+  if (Array.isArray(portalsData)) {
+    let migrated = false;
+    portalsData = portalsData.map((p) => {
+      if (p.id === 'teams' && p.url === 'https://teams.microsoft.com') {
+        migrated = true;
+        return { ...p, url: 'https://teams.cloud.microsoft' };
+      }
+      return p;
+    });
+    if (migrated) {
+      writeJsonFile(path.join(dataDir, 'portals.json'), portalsData);
+    }
+  }
 
   return {
     notesData,
@@ -275,9 +318,7 @@ ipcMain.handle('studenty:attach-image', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
     title: 'Attach Image to Note',
     properties: ['openFile', 'multiSelections'],
-    filters: [
-      { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'] }
-    ]
+    filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'] }]
   });
 
   if (result.canceled || !result.filePaths.length) {
@@ -303,10 +344,25 @@ ipcMain.handle('studenty:attach-image', async () => {
   return saved;
 });
 
+ipcMain.handle('studenty:save-clipboard-image', (_event, { base64Data, ext = '.png', originalName = 'pasted-image.png' }) => {
+  if (!base64Data) return null;
+  const imagesDir = getImagesDir();
+  const safeExt = ext.startsWith('.') ? ext : `.${ext}`;
+  const fileName = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}${safeExt}`;
+  const destPath = path.join(imagesDir, fileName);
+  const buffer = Buffer.from(base64Data, 'base64');
+  fs.writeFileSync(destPath, buffer);
+  return {
+    id: crypto.randomUUID(),
+    fileName,
+    originalName,
+    fileUrl: `file://${destPath}`
+  };
+});
+
 ipcMain.handle('studenty:delete-image', (_event, fileName) => {
   if (!fileName) return false;
-  const safeName = path.basename(fileName);
-  const target = path.join(getImagesDir(), safeName);
+  const target = path.join(getImagesDir(), path.basename(fileName));
   if (fs.existsSync(target)) {
     fs.unlinkSync(target);
   }
