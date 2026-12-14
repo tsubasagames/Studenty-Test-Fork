@@ -1,0 +1,16 @@
+{
+  "name": "KitDeck Desktop",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {},
+    "ghcr.io/devcontainers/features/git-lfs:1": {}
+  },
+  "postCreateCommand": "sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xfce4 xfce4-goodies dbus-x11 && sudo sed -i 's/fluxbox/startxfce4/g' /usr/local/share/desktop-init.sh && pkill -f fluxbox || true && DISPLAY=:1 dbus-launch startxfce4 &",
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": {
+      "label": "Desktop (noVNC)",
+      "onAutoForward": "notify"
+    }
+  }
+}
