@@ -1,0 +1,14 @@
+{
+  "name": "studenty",
+  "version": "1.1.0",
+  "description": "Student workspace with local persistent notebooks, study flashcards, and a native Wayland slide-over student portal.",
+  "main": "main.js",
+  "author": "VoidWorks Interactive",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron . --ozone-platform-hint=auto --enable-features=WebRTCPipeWireCapturer"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
