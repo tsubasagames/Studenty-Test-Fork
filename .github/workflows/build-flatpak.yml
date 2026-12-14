@@ -1,0 +1,48 @@
+name: Build and Attach Flatpak Releases
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-flatpak:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies for target architecture
+        run: |
+          if [ "${{ matrix.arch }}" = "aarch64" ]; then
+            npm_config_arch=arm64 npm install
+          else
+            npm install
+          fi
+          sed -i 's|cp -r main.js preload.js package.json renderer build /app/main/studenty/|cp -r main.js preload.js package.json renderer build node_modules /app/main/studenty/|' flatpak/io.github.voidworks_interactive.Studenty.yml
+      - name: Setup QEMU for aarch64
+        if: matrix.arch == 'aarch64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static binfmt-support
+      - name: Build Flatpak bundle
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: Studenty-${{ matrix.arch }}.flatpak
+          manifest-path: flatpak/io.github.voidworks_interactive.Studenty.yml
+          arch: ${{ matrix.arch }}
+          cache-key: flatpak-${{ matrix.arch }}
+      - name: Upload Flatpak bundle to latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(gh release list --limit 1 --json tagName -q '.[0].tagName')
+          fi
+          gh release upload "$TAG" "Studenty-${{ matrix.arch }}.flatpak" --clobber
