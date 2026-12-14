@@ -16,3 +16,5 @@ A persistent, native Wayland desktop workspace for students built by VoidWorks I
 npm install
 npm start
 ```
+
+Windows and macOS builds coming soon!
