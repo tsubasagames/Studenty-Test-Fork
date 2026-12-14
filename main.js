@@ -13,6 +13,7 @@ if (process.platform === 'linux') {
 }
 
 const PORTAL_PARTITION = 'persist:studenty-portals';
+const WEBSITES_PARTITION = 'persist:studenty-websites';
 
 const DEFAULT_PORTALS = [
   {
@@ -45,6 +46,57 @@ const DEFAULT_PORTALS = [
   }
 ];
 
+const DEFAULT_WEBSITES = [
+  {
+    id: 'wayground',
+    name: 'Wayground',
+    url: 'https://wayground.com',
+    category: 'Practice & Quizzes',
+    builtin: true,
+    color: '#8b5cf6'
+  },
+  {
+    id: 'geogebra',
+    name: 'GeoGebra',
+    url: 'https://www.geogebra.org/calculator',
+    category: 'Math & Graphing',
+    builtin: true,
+    color: '#3b82f6'
+  },
+  {
+    id: 'desmos',
+    name: 'Desmos',
+    url: 'https://www.desmos.com/calculator',
+    category: 'Graphing Calculator',
+    builtin: true,
+    color: '#16a34a'
+  },
+  {
+    id: 'khan-academy',
+    name: 'Khan Academy',
+    url: 'https://www.khanacademy.org',
+    category: 'Lessons & Practice',
+    builtin: true,
+    color: '#0ea5e9'
+  },
+  {
+    id: 'quizlet',
+    name: 'Quizlet',
+    url: 'https://quizlet.com',
+    category: 'Flashcards & Study',
+    builtin: true,
+    color: '#4f46e5'
+  },
+  {
+    id: 'wolframalpha',
+    name: 'WolframAlpha',
+    url: 'https://www.wolframalpha.com',
+    category: 'Computational Solver',
+    builtin: true,
+    color: '#ea580c'
+  }
+];
+
 const DEFAULT_NOTES = {
   subjects: [
     { id: 'general', name: 'General', color: '#3b82f6' },
@@ -56,7 +108,7 @@ const DEFAULT_NOTES = {
       id: 'welcome-note',
       subjectId: 'general',
       title: 'Welcome to Studenty',
-      content: 'Your notes, subjects, attached images, study cards, and student portals are saved locally on your PC and persist across restarts.',
+      content: 'Your notes, subjects, attached images, study cards, study websites, and student portals are saved locally on your PC and persist across restarts.',
       images: [],
       updatedAt: Date.now()
     }
@@ -132,8 +184,8 @@ function sanitizeUrl(input) {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
-function configurePortalPermissions() {
-  const portalSession = session.fromPartition(PORTAL_PARTITION);
+function configureSessionPermissions(partitionName) {
+  const targetSession = session.fromPartition(partitionName);
   const allowedPermissions = new Set([
     'media',
     'mediaKeySystem',
@@ -145,11 +197,11 @@ function configurePortalPermissions() {
     'pointerLock'
   ]);
 
-  portalSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+  targetSession.setPermissionRequestHandler((_webContents, permission, callback) => {
     callback(allowedPermissions.has(permission));
   });
 
-  portalSession.setPermissionCheckHandler((_webContents, permission) => {
+  targetSession.setPermissionCheckHandler((_webContents, permission) => {
     return allowedPermissions.has(permission);
   });
 }
@@ -214,7 +266,8 @@ app.on('web-contents-created', (_event, contents) => {
 app.whenReady().then(() => {
   getDataDir();
   getImagesDir();
-  configurePortalPermissions();
+  configureSessionPermissions(PORTAL_PARTITION);
+  configureSessionPermissions(WEBSITES_PARTITION);
   createWindow();
 
   app.on('activate', () => {
@@ -259,9 +312,9 @@ ipcMain.handle('studenty:load-all', () => {
   const notesData = readJsonFile(path.join(dataDir, 'notes.json'), DEFAULT_NOTES);
   const flashcardsData = readJsonFile(path.join(dataDir, 'flashcards.json'), DEFAULT_FLASHCARDS);
   let portalsData = readJsonFile(path.join(dataDir, 'portals.json'), DEFAULT_PORTALS);
+  const websitesData = readJsonFile(path.join(dataDir, 'websites.json'), DEFAULT_WEBSITES);
   const settingsData = readJsonFile(path.join(dataDir, 'settings.json'), DEFAULT_SETTINGS);
 
-  // Migrate legacy Teams URL to teams.cloud.microsoft
   if (Array.isArray(portalsData)) {
     let migrated = false;
     portalsData = portalsData.map((p) => {
@@ -280,6 +333,7 @@ ipcMain.handle('studenty:load-all', () => {
     notesData,
     flashcardsData,
     portals: Array.isArray(portalsData) && portalsData.length > 0 ? portalsData : DEFAULT_PORTALS,
+    websites: Array.isArray(websitesData) && websitesData.length > 0 ? websitesData : DEFAULT_WEBSITES,
     settings: { ...DEFAULT_SETTINGS, ...settingsData },
     imagesDir: getImagesDir(),
     platformInfo: {
@@ -305,6 +359,15 @@ ipcMain.handle('studenty:save-portals', (_event, portals) => {
     url: sanitizeUrl(p.url)
   }));
   writeJsonFile(path.join(getDataDir(), 'portals.json'), cleaned);
+  return cleaned;
+});
+
+ipcMain.handle('studenty:save-websites', (_event, websites) => {
+  const cleaned = (Array.isArray(websites) ? websites : DEFAULT_WEBSITES).map((w) => ({
+    ...w,
+    url: sanitizeUrl(w.url)
+  }));
+  writeJsonFile(path.join(getDataDir(), 'websites.json'), cleaned);
   return cleaned;
 });
 
